@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Voice Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        button { padding: 10px 20px; margin: 10px; font-size: 16px; }
+        #output { border: 1px solid #ccc; padding: 10px; margin: 10px 0; min-height: 100px; }
+        .recording { background-color: #ffebee; }
+    </style>
+</head>
+<body>
+    <h1>Voice Recording Test</h1>
+    <button id="start">Start Recording</button>
+    <button id="stop">Stop Recording</button>
+    <div id="status">Ready</div>
+    <div id="output"></div>
+    
+    <script>
+        let recognition;
+        let isRecording = false;
+        
+        const startBtn = document.getElementById('start');
+        const stopBtn = document.getElementById('stop');
+        const status = document.getElementById('status');
+        const output = document.getElementById('output');
+        
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+            
+            recognition.onstart = () => {
+                isRecording = true;
+                status.textContent = 'Recording...';
+                document.body.classList.add('recording');
+                console.log('Speech recognition started');
+            };
+            
+            recognition.onresult = (event) => {
+                let final = '';
+                let interim = '';
+                
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        final += transcript + ' ';
+                    } else {
+                        interim += transcript;
+                    }
+                }
+                
+                if (final) {
+                    output.innerHTML += final + '<br>';
+                    console.log('Final transcript:', final);
+                }
+                
+                if (interim) {
+                    status.textContent = 'Recording... ' + interim;
+                }
+            };
+            
+            recognition.onerror = (event) => {
+                console.error('Speech recognition error:', event.error);
+                status.textContent = 'Error: ' + event.error;
+                isRecording = false;
+                document.body.classList.remove('recording');
+            };
+            
+            recognition.onend = () => {
+                isRecording = false;
+                status.textContent = 'Stopped';
+                document.body.classList.remove('recording');
+                console.log('Speech recognition ended');
+            };
+            
+        } else {
+            status.textContent = 'Speech recognition not supported';
+        }
+        
+        startBtn.onclick = async () => {
+            try {
+                await navigator.mediaDevices.getUserMedia({ audio: true });
+                recognition.start();
+            } catch (err) {
+                status.textContent = 'Microphone access denied: ' + err.message;
+                console.error('Microphone error:', err);
+            }
+        };
+        
+        stopBtn.onclick = () => {
+            if (isRecording) {
+                recognition.stop();
+            }
+        };
+    </script>
+</body>
+</html>

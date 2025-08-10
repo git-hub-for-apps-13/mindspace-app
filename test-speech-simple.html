@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Speech Recognition Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        button { padding: 10px 20px; margin: 10px; font-size: 16px; }
+        #output { border: 1px solid #ccc; padding: 20px; margin: 20px 0; min-height: 100px; }
+        .recording { background-color: #ff4444; color: white; }
+    </style>
+</head>
+<body>
+    <h1>Speech Recognition Test</h1>
+    <button id="startBtn">Start Recording</button>
+    <button id="stopBtn" disabled>Stop Recording</button>
+    <div id="status">Ready</div>
+    <div id="output"></div>
+
+    <script>
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const status = document.getElementById('status');
+        const output = document.getElementById('output');
+        
+        let recognition = null;
+        
+        // Check for browser support
+        if (!('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
+            status.textContent = 'Speech recognition not supported';
+            startBtn.disabled = true;
+        } else {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+            
+            recognition.onstart = () => {
+                status.textContent = 'Recording... Speak now';
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                startBtn.classList.add('recording');
+            };
+            
+            recognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                output.textContent = transcript;
+            };
+            
+            recognition.onerror = (event) => {
+                status.textContent = 'Error: ' + event.error;
+                console.error('Speech recognition error:', event);
+            };
+            
+            recognition.onend = () => {
+                status.textContent = 'Recording stopped';
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+                startBtn.classList.remove('recording');
+            };
+        }
+        
+        startBtn.onclick = () => {
+            if (recognition) {
+                recognition.start();
+            }
+        };
+        
+        stopBtn.onclick = () => {
+            if (recognition) {
+                recognition.stop();
+            }
+        };
+    </script>
+</body>
+</html>

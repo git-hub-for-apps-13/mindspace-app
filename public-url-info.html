@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MindSpace - URL Info</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+        }
+        .info-box {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧠 MindSpace App</h1>
+    <div class="info-box">
+        <h2>Your app is running successfully!</h2>
+        <p>Current URL: <span id="current-url"></span></p>
+        <p>To access in Safari, copy this URL and paste it in your browser.</p>
+        <button onclick="copyUrl()">Copy URL</button>
+    </div>
+    <script>
+        document.getElementById('current-url').textContent = window.location.href;
+        function copyUrl() {
+            navigator.clipboard.writeText(window.location.href);
+            alert('URL copied to clipboard!');
+        }
+    </script>
+</body>
+</html>

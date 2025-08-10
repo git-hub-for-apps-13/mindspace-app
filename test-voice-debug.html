@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Voice Recognition Test</title>
+</head>
+<body>
+    <h1>Voice Recognition Debug Test</h1>
+    <button id="startBtn">Start Recording</button>
+    <button id="stopBtn">Stop Recording</button>
+    <div id="status"></div>
+    <div id="transcript"></div>
+    
+    <script>
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const status = document.getElementById('status');
+        const transcript = document.getElementById('transcript');
+        
+        let recognition = null;
+        
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+            
+            recognition.onstart = () => {
+                status.textContent = 'Recording started';
+                console.log('Speech recognition started');
+            };
+            
+            recognition.onresult = (event) => {
+                let finalTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript + ' ';
+                    }
+                }
+                if (finalTranscript) {
+                    transcript.innerHTML += finalTranscript;
+                    console.log('Transcript:', finalTranscript);
+                }
+            };
+            
+            recognition.onerror = (event) => {
+                status.textContent = 'Error: ' + event.error;
+                console.error('Speech recognition error:', event.error);
+            };
+            
+            recognition.onend = () => {
+                status.textContent = 'Recording stopped';
+                console.log('Speech recognition ended');
+            };
+            
+            startBtn.onclick = async () => {
+                try {
+                    await navigator.mediaDevices.getUserMedia({ audio: true });
+                    recognition.start();
+                } catch (err) {
+                    status.textContent = 'Microphone access denied: ' + err.message;
+                    console.error('Microphone error:', err);
+                }
+            };
+            
+            stopBtn.onclick = () => {
+                recognition.stop();
+            };
+        } else {
+            status.textContent = 'Speech recognition not supported';
+        }
+    </script>
+</body>
+</html>
